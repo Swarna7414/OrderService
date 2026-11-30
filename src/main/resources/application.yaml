@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: order-service
+
+  datasource:
+    url: jdbc:h2:mem:order_db
+    driver-class-name: org.h2.Driver
+    username: sai
+    password: "sankar"
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+server:
+  port: 8083
+
+inventory:
+  service:
+    url: http://localhost:8082
