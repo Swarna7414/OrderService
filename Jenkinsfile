@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -7,7 +6,6 @@ pipeline {
         CONTAINER_NAME = 'order-service-sit'
         APP_PORT       = '8083'
         API_URL        = 'http://localhost:8083/api/orders/hit/order'
-        DEPLOY_TO_SIT  = 'false'
     }
 
     stages {
@@ -21,48 +19,8 @@ pipeline {
                     echo "GIT_BRANCH  : ${env.GIT_BRANCH}"
                     echo "BRANCH_NAME : ${env.BRANCH_NAME}"
 
-                    // Git plugin normally supplies GIT_BRANCH.
-                    def detectedBranch = env.GIT_BRANCH ?: env.BRANCH_NAME
-
-                    // Fallback: inspect remote branches containing HEAD.
-                    if (!detectedBranch) {
-                        detectedBranch = sh(
-                            script: '''
-                                git branch -r --contains HEAD |
-                                sed 's/^[* ]*//' |
-                                grep -E '^origin/(Master|master)$' |
-                                head -n 1 || true
-                            ''',
-                            returnStdout: true
-                        ).trim()
-                    }
-
-                    if (!detectedBranch) {
-                        error('Unable to detect Git branch. Check Jenkins SCM configuration.')
-                    }
-
-                    // Remove Git remote prefixes.
-                    detectedBranch = detectedBranch
-                        .replaceFirst('^refs/remotes/origin/', '')
-                        .replaceFirst('^refs/heads/', '')
-                        .replaceFirst('^origin/', '')
-                        .trim()
-
-                    env.DETECTED_BRANCH = detectedBranch
-
-                    echo "DETECTED BRANCH : ${env.DETECTED_BRANCH}"
-
-                    // Master and master are both accepted.
-                    if (detectedBranch.equalsIgnoreCase('master')) {
-                        env.DEPLOY_TO_SIT = 'true'
-                        echo 'MASTER BRANCH DETECTED!'
-                        echo 'SIT DEPLOYMENT IS ENABLED.'
-                    } else {
-                        env.DEPLOY_TO_SIT = 'false'
-                        echo "Current branch is ${detectedBranch}."
-                        echo 'SIT DEPLOYMENT IS DISABLED.'
-                    }
-
+                    def branch = env.GIT_BRANCH ?: env.BRANCH_NAME ?: 'UNKNOWN'
+                    echo "CHECKED OUT BRANCH: ${branch}"
                     echo '============================================'
                 }
             }
@@ -83,14 +41,8 @@ pipeline {
         }
 
         stage('4. Build Docker Image') {
-            when {
-                expression {
-                    env.DEPLOY_TO_SIT == 'true'
-                }
-            }
-
             steps {
-                echo "Building Docker image for ${env.DETECTED_BRANCH}..."
+                echo 'Building OrderService Docker image...'
 
                 sh '''
                     docker build \
@@ -103,14 +55,8 @@ pipeline {
         }
 
         stage('5. Deploy to SIT') {
-            when {
-                expression {
-                    env.DEPLOY_TO_SIT == 'true'
-                }
-            }
-
             steps {
-                echo "Deploying OrderService from ${env.DETECTED_BRANCH}..."
+                echo 'Deploying OrderService to SIT...'
 
                 sh '''
                     docker rm -f ${CONTAINER_NAME} || true
@@ -129,12 +75,6 @@ pipeline {
         }
 
         stage('6. Validate Application') {
-            when {
-                expression {
-                    env.DEPLOY_TO_SIT == 'true'
-                }
-            }
-
             steps {
                 echo 'Validating OrderService API...'
 
