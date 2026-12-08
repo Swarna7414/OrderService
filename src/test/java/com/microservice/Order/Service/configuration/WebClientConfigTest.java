@@ -1,4 +1,4 @@
-package com.microservice.Order.Service.Configuration;
+package com.microservice.Order.Service.configuration;
 
 
 import org.junit.jupiter.api.Test;
