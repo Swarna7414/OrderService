@@ -1,4 +1,4 @@
-package com.microservice.Order.Service.Configuration;
+package com.microservice.Order.Service.configuration;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

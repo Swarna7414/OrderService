@@ -1,0 +1,123 @@
+pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = 'order-service'
+        AWS_REGION = 'us-east-2'
+        AWS_ACCOUNT_ID = '904855444556'
+        ECR_REPOSITORY = 'orderservice'
+        ECR_REGISTRY = '904855444556.dkr.ecr.us-east-2.amazonaws.com'
+        ECR_REPOSITORY_URI = '904855444556.dkr.ecr.us-east-2.amazonaws.com/orderservice'
+    }
+
+    stages {
+
+        stage('1. Checkout') {
+            steps {
+                checkout scm
+
+                script {
+                    echo '========== GIT BRANCH INFORMATION =========='
+                    echo "GIT_BRANCH  : ${env.GIT_BRANCH}"
+                    echo "BRANCH_NAME : ${env.BRANCH_NAME}"
+
+                    def branch = env.GIT_BRANCH ?: env.BRANCH_NAME ?: 'UNKNOWN'
+                    echo "CHECKED OUT BRANCH: ${branch}"
+                    echo '============================================'
+                }
+            }
+        }
+
+        stage('2. Build Application') {
+            steps {
+                echo 'Building OrderService application...'
+                sh 'mvn -B clean package -DskipTests'
+            }
+        }
+
+        stage('3. Run JUnit Tests') {
+            steps {
+                echo 'Running JUnit test cases...'
+                sh 'mvn -B test'
+            }
+        }
+
+        stage('4. Build Docker Image') {
+            steps {
+                echo 'Building OrderService Docker image...'
+
+                sh '''
+                    docker build \
+                    -t ${IMAGE_NAME}:${BUILD_NUMBER} \
+                    -t ${IMAGE_NAME}:latest .
+                '''
+
+                echo 'Docker image created successfully!'
+            }
+        }
+
+        stage('5. Authenticate with AWS ECR') {
+            steps {
+                echo 'Authenticating with AWS ECR...'
+
+                sh '''
+                    aws ecr get-login-password \
+                    --region ${AWS_REGION} | \
+                    docker login \
+                    --username AWS \
+                    --password-stdin ${ECR_REGISTRY}
+                '''
+
+                echo 'AWS ECR authentication successful!'
+            }
+        }
+
+        stage('6. Tag Docker Image') {
+            steps {
+                echo 'Tagging Docker image for ECR...'
+
+                sh '''
+                    docker tag \
+                    ${IMAGE_NAME}:${BUILD_NUMBER} \
+                    ${ECR_REPOSITORY_URI}:${BUILD_NUMBER}
+
+                    docker tag \
+                    ${IMAGE_NAME}:latest \
+                    ${ECR_REPOSITORY_URI}:latest
+                '''
+
+                echo 'Docker image tagged successfully!'
+            }
+        }
+
+        stage('7. Push Docker Image to ECR') {
+            steps {
+                echo 'Pushing Docker image to AWS ECR...'
+
+                sh '''
+                    docker push ${ECR_REPOSITORY_URI}:${BUILD_NUMBER}
+
+                    docker push ${ECR_REPOSITORY_URI}:latest
+                '''
+
+                echo 'Docker images pushed successfully to ECR!'
+            }
+        }
+    }
+
+    post {
+        always {
+            junit testResults: '**/target/surefire-reports/*.xml',
+                  allowEmptyResults: true
+        }
+
+        success {
+            echo 'ORDER SERVICE PIPELINE COMPLETED SUCCESSFULLY!'
+            echo 'Docker image is available in AWS ECR.'
+        }
+
+        failure {
+            echo 'ORDER SERVICE PIPELINE FAILED!'
+        }
+    }
+}

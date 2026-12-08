@@ -22,6 +22,11 @@ public class OrderController {
         return ResponseEntity.ok("Hitting this order controller");
     }
 
+    @GetMapping("/added/point")
+    public ResponseEntity<String> hitAnother(){
+        return ResponseEntity.ok("Hitted This one");
+    }
+
     @PostMapping
     public Order createOrder(@RequestBody Order order) {
         log.info("Hitting this point");
