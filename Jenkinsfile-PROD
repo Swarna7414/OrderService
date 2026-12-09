@@ -1,13 +1,21 @@
+
 pipeline {
     agent any
 
     environment {
         IMAGE_NAME = 'order-service'
+
         AWS_REGION = 'us-east-2'
         AWS_ACCOUNT_ID = '904855444556'
-        ECR_REPOSITORY = 'orderservice'
+
+        // Private ECR
         ECR_REGISTRY = '904855444556.dkr.ecr.us-east-2.amazonaws.com'
         ECR_REPOSITORY_URI = '904855444556.dkr.ecr.us-east-2.amazonaws.com/orderservice'
+
+        // Public ECR
+        PUBLIC_ECR_REGION = 'us-east-1'
+        PUBLIC_ECR_REGISTRY = 'public.ecr.aws'
+        PUBLIC_ECR_REPOSITORY_URI = 'public.ecr.aws/y4x5i2c7/order-serv'
     }
 
     stages {
@@ -56,9 +64,9 @@ pipeline {
             }
         }
 
-        stage('5. Authenticate with AWS ECR') {
+        stage('5. Authenticate with Private ECR') {
             steps {
-                echo 'Authenticating with AWS ECR...'
+                echo 'Authenticating with Private ECR...'
 
                 sh '''
                     aws ecr get-login-password \
@@ -67,15 +75,11 @@ pipeline {
                     --username AWS \
                     --password-stdin ${ECR_REGISTRY}
                 '''
-
-                echo 'AWS ECR authentication successful!'
             }
         }
 
-        stage('6. Tag Docker Image') {
+        stage('6. Tag Private ECR Image') {
             steps {
-                echo 'Tagging Docker image for ECR...'
-
                 sh '''
                     docker tag \
                     ${IMAGE_NAME}:${BUILD_NUMBER} \
@@ -85,22 +89,60 @@ pipeline {
                     ${IMAGE_NAME}:latest \
                     ${ECR_REPOSITORY_URI}:latest
                 '''
-
-                echo 'Docker image tagged successfully!'
             }
         }
 
-        stage('7. Push Docker Image to ECR') {
+        stage('7. Push to Private ECR') {
             steps {
-                echo 'Pushing Docker image to AWS ECR...'
+                echo 'Pushing image to Private ECR...'
 
                 sh '''
                     docker push ${ECR_REPOSITORY_URI}:${BUILD_NUMBER}
-
                     docker push ${ECR_REPOSITORY_URI}:latest
                 '''
+            }
+        }
 
-                echo 'Docker images pushed successfully to ECR!'
+        stage('8. Authenticate with Public ECR') {
+            steps {
+                echo 'Authenticating with Public ECR...'
+
+                sh '''
+                    aws ecr-public get-login-password \
+                    --region ${PUBLIC_ECR_REGION} | \
+                    docker login \
+                    --username AWS \
+                    --password-stdin ${PUBLIC_ECR_REGISTRY}
+                '''
+            }
+        }
+
+        stage('9. Tag Public ECR Image') {
+            steps {
+                echo 'Tagging image for Public ECR...'
+
+                sh '''
+                    docker tag \
+                    ${IMAGE_NAME}:${BUILD_NUMBER} \
+                    ${PUBLIC_ECR_REPOSITORY_URI}:${BUILD_NUMBER}
+
+                    docker tag \
+                    ${IMAGE_NAME}:latest \
+                    ${PUBLIC_ECR_REPOSITORY_URI}:latest
+                '''
+            }
+        }
+
+        stage('10. Push to Public ECR') {
+            steps {
+                echo 'Pushing image to Public ECR...'
+
+                sh '''
+                    docker push ${PUBLIC_ECR_REPOSITORY_URI}:${BUILD_NUMBER}
+                    docker push ${PUBLIC_ECR_REPOSITORY_URI}:latest
+                '''
+
+                echo 'Public ECR push successful!'
             }
         }
     }
@@ -113,7 +155,7 @@ pipeline {
 
         success {
             echo 'ORDER SERVICE PIPELINE COMPLETED SUCCESSFULLY!'
-            echo 'Docker image is available in AWS ECR.'
+            echo 'Private ECR and Public ECR images published.'
         }
 
         failure {
