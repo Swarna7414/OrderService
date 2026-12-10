@@ -61,4 +61,12 @@ public class OrderController {
                 "inventoryServiceUrl", inventoryServiceUrl
         );
     }
+
+
+    @GetMapping("/newendpoint")
+    public Map<String, String> retrunname(){
+        return Map.of(
+                "New version is running","This one"
+        );
+    }
 }
