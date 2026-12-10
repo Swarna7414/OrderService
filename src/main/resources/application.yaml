@@ -1,26 +1,26 @@
 spring:
   application:
-    name: ${SPRING_APPLICATION_NAME:order-service}
+    name: order-service
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:order_db}
-    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.h2.Driver}
-    username: ${SPRING_DATASOURCE_USERNAME:sai}
-    password: ${SPRING_DATASOURCE_PASSWORD:sankar}
+    url: jdbc:h2:mem:order_db
+    driver-class-name: org.h2.Driver
+    username: sai
+    password: "sankar"
 
   jpa:
     hibernate:
-      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
-    show-sql: ${SPRING_JPA_SHOW_SQL:true}
+      ddl-auto: update
+    show-sql: true
 
   h2:
     console:
-      enabled: ${SPRING_H2_CONSOLE_ENABLED:true}
-      path: ${SPRING_H2_CONSOLE_PATH:/h2-console}
+      enabled: true
+      path: /h2-console
 
 server:
-  port: ${SERVER_PORT:8083}
+  port: 8083
 
 inventory:
   service:
-    url: ${INVENTORY_SERVICE_URL:http://localhost:8082}
+    url: http://localhost:8082
