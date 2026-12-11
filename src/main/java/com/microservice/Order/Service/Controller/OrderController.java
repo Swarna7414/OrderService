@@ -63,10 +63,10 @@ public class OrderController {
     }
 
 
-    @GetMapping("/newendpoint")
-    public Map<String, String> retrunname(){
-        return Map.of(
-                "New version is running","This one"
-        );
+    @GetMapping("/env")
+    public String hitthisone(){
+        return "hitted the SIt";
     }
+
+
 }
