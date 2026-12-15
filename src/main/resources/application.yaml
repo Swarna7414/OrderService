@@ -1,4 +1,3 @@
-
 spring:
   application:
     name: ${SPRING_APPLICATION_NAME:order-service}
@@ -20,11 +19,11 @@ spring:
       path: ${SPRING_H2_CONSOLE_PATH:/h2-console}
 
 server:
-  port: ${SERVER_PORT:8083}
+  port: ${SERVER_PORT:8081}
 
 inventory:
   service:
-    url: ${INVENTORY_SERVICE_URL:http://localhost:8082}
+    url: ${INVENTORY_SERVICE_URL:http://localhost:8081}
 
 
 management:
