@@ -6,6 +6,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
 import java.util.Map;
 
 
@@ -66,6 +68,31 @@ public class OrderController {
     @GetMapping("/env")
     public String hitthisone(){
         return "hitted the SIt";
+    }
+
+    @GetMapping("/slow")
+    public ResponseEntity<Map<String, Object>> slowEndpoint() {
+
+        long startTime = System.currentTimeMillis();
+
+        long endTime = System.currentTimeMillis() + 25000;
+
+        while (System.currentTimeMillis() < endTime) {
+            log.info("Running the task");
+        }
+
+        long processingTime =
+                (System.currentTimeMillis() - startTime) / 1000;
+
+        log.info("Completed the Running TASK ___________ Checking with different one");
+
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("service", "order-service");
+        response.put("message", "Long-running request completed");
+        response.put("processingTimeSeconds", processingTime);
+
+        return ResponseEntity.ok(response);
     }
 
 
