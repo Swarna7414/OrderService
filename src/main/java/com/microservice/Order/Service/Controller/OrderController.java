@@ -37,8 +37,9 @@ public class OrderController {
 
 
     @GetMapping("/hit/order")
-    public ResponseEntity<String> orderhit(){
-        return ResponseEntity.ok("Hitting this order controller");
+    public ResponseEntity<String> orderhit(@PathVariable String name){
+        log.info("hitting this one to check {}",name);
+        return ResponseEntity.ok("Hitting this order controller: " + name);
     }
 
     @GetMapping("/added/point")
