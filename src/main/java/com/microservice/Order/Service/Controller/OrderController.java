@@ -97,4 +97,10 @@ public class OrderController {
     }
 
 
+    @PostMapping("/hit/fake")
+    public ResponseEntity<Order> createFakeOrder(@RequestBody Order order){
+        return ResponseEntity.ok(service.createOrder(order));
+    }
+
+
 }

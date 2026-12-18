@@ -32,4 +32,9 @@ public class OrderService {
 
         return repository.save(order);
     }
+
+
+    public Order createsomeOrder(Order order){
+        return repository.save(order);
+    }
 }
