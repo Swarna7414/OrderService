@@ -46,7 +46,7 @@ public class OrderController {
         return ResponseEntity.ok("Hitted This one");
     }
 
-    @PostMapping
+    @PostMapping("/create")
     public Order createOrder(@RequestBody Order order) {
         log.info("Hitting this point");
         return service.createOrder(order);
