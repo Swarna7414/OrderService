@@ -98,8 +98,8 @@ public class OrderController {
 
 
     @PostMapping("/hit/fake")
-    public ResponseEntity<Order> createFakeOrder(@RequestBody Order order){
-        return ResponseEntity.ok(service.createOrder(order));
+    public ResponseEntity<Order> createsomeOrder(@RequestBody Order order){
+        return ResponseEntity.ok(service.createsomeOrder(order));
     }
 
 
