@@ -2,24 +2,24 @@ package com.microservice.Order.Service.Model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
-@Table(name = "customer_orders")
-@Getter
-@Setter
-@NoArgsConstructor
+@Table(name = "orders")
+@Data
 @AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class Order {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    private Long productId;
+    private Long orderId;
 
     private Integer quantity;
 
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private OrderStatus orderStatus;
 }

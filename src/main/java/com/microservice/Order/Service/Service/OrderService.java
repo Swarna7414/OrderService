@@ -1,40 +1,33 @@
 package com.microservice.Order.Service.Service;
 
+
+import com.microservice.Order.Service.Exception.OrderNotFoundException;
 import com.microservice.Order.Service.Model.Order;
 import com.microservice.Order.Service.Repository.OrderRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
+@RequiredArgsConstructor
 public class OrderService {
 
-    private final OrderRepository repository;
+    private final OrderRepository orderRepository;
 
-    private final InventoryClient inventoryClient;
-
-    public OrderService(
-            OrderRepository repository,
-            InventoryClient inventoryClient) {
-
-        this.repository = repository;
-        this.inventoryClient = inventoryClient;
+    public Order createOrder(Order request) {
+        return orderRepository.save(request);
     }
 
 
-    public Order createOrder(Order order) {
-
-
-        inventoryClient.reduceStock(
-                order.getProductId(),
-                order.getQuantity());
-
-
-        order.setStatus("CONFIRMED");
-
-        return repository.save(order);
+    public Order getOrder(Long id) {
+        return orderRepository.findById(id).orElseThrow(()->new OrderNotFoundException("Order not found in the DB"));
     }
 
 
-    public Order createsomeOrder(Order order){
-        return repository.save(order);
+    public void deleteOrder(Long id){
+        orderRepository.deleteById(id);
     }
+
+
 }

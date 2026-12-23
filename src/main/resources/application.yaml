@@ -3,20 +3,22 @@ spring:
     name: ${SPRING_APPLICATION_NAME:order-service}
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:order_db}
-    driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.h2.Driver}
-    username: ${SPRING_DATASOURCE_USERNAME}
-    password: ${SPRING_DATASOURCE_PASSWORD}
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:order_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.h2.Driver
 
-  jpa:
-    hibernate:
-      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
-    show-sql: ${SPRING_JPA_SHOW_SQL:true}
+  ai:
+    model:
+      chat: google-genai
 
-  h2:
-    console:
-      enabled: ${SPRING_H2_CONSOLE_ENABLED:true}
-      path: ${SPRING_H2_CONSOLE_PATH:/h2-console}
+    google:
+      genai:
+        api-key: ${API_KEY}
+        chat:
+          options:
+            model: gemini-3.5-flash-lite
+            temperature: 0.7
 
 server:
   port: ${SERVER_PORT:8081}
@@ -24,7 +26,6 @@ server:
 inventory:
   service:
     url: ${INVENTORY_SERVICE_URL:http://localhost:8081}
-
 
 management:
   endpoints:
@@ -37,9 +38,3 @@ management:
       probes:
         enabled: true
       show-details: always
-
-      livenessState:
-        enabled: true
-
-      readinessState:
-        enabled: true
