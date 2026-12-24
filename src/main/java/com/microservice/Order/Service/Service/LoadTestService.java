@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class LoadTestService {
@@ -29,6 +30,26 @@ public class LoadTestService {
 
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalArgumentException("SHA-256 algorithm unavailable"+e);
+        }
+
+        return iterations;
+    }
+
+
+    public long performCpuWork(int seconds) {
+
+        long endTime = System.currentTimeMillis() + (seconds * 1000L);
+
+        long iterations = 0;
+        double result = 0;
+
+        while (System.currentTimeMillis() < endTime) {
+
+            double value = ThreadLocalRandom.current().nextDouble();
+
+            result += Math.sqrt(value * 1000000);
+
+            iterations++;
         }
 
         return iterations;

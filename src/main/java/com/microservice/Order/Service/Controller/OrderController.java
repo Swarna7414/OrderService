@@ -64,4 +64,29 @@ public class OrderController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/vertical-test")
+    public ResponseEntity<Map<String, Object>> verticalScalingTest(
+            @RequestParam(defaultValue = "10") int seconds) {
+
+        seconds = Math.max(1, Math.min(seconds, 30));
+
+        long startTime = System.currentTimeMillis();
+
+        long iterations = loadTestService.performCpuWork(seconds);
+
+        long executionTime = System.currentTimeMillis() - startTime;
+
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("service", "Order-Service");
+        response.put("status", "COMPLETED");
+        response.put("requestedSeconds", seconds);
+        response.put("executionTimeMs", executionTime);
+        response.put("totalIterations", iterations);
+        response.put("instance",
+                System.getenv().getOrDefault("HOSTNAME", "local"));
+
+        return ResponseEntity.ok(response);
+    }
+
 }
