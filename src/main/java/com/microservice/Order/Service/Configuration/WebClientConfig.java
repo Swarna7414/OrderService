@@ -12,7 +12,9 @@ public class WebClientConfig {
     private String url;
 
     @Bean
-    public WebClient inventoryWebClient(WebClient.Builder builder){
-        return builder.baseUrl(url).build();
+    public WebClient orderWebClient() {
+        return WebClient.builder()
+                .baseUrl(url)
+                .build();
     }
 }
