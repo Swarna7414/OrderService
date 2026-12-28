@@ -89,4 +89,17 @@ public class OrderController {
         return ResponseEntity.ok(response);
     }
 
+
+    @GetMapping("check-inventory")
+    public ResponseEntity<String> getInventory(){
+        return ResponseEntity.ok(orderService.checkInventroyURL());
+    }
+
+
+    @GetMapping("/check")
+    public ResponseEntity<String> check(){
+        log.info("Hitted Perfectly");
+        return ResponseEntity.ok("Working Perfectly");
+    }
+
 }

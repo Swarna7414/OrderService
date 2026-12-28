@@ -7,6 +7,7 @@ import com.microservice.Order.Service.Repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @Service
 @Transactional
@@ -14,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+
+    private final WebClient inventoryWebclient;
 
     public Order createOrder(Order request) {
         return orderRepository.save(request);
@@ -27,6 +30,11 @@ public class OrderService {
 
     public void deleteOrder(Long id){
         orderRepository.deleteById(id);
+    }
+
+
+    public String checkInventroyURL(){
+        return inventoryWebclient.get().uri("/inventory/check").retrieve().bodyToMono(String.class).block();
     }
 
 
